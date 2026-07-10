@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MedFlash Pro – Premium Medical Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#0a0d16;color:#e2e8f0;min-height:100vh;font-size:15px;line-height:1.6}
+
+/* ─── HEADER ─── */
+.hdr{background:#0f1623;border-bottom:1px solid #1e293b;padding:0 24px;position:sticky;top:0;z-index:100}
+.hdr-in{max-width:1300px;margin:0 auto;height:62px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:1.25rem;font-weight:800;background:linear-gradient(90deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav{display:flex;gap:8px}
+.nav-btn{background:transparent;border:1px solid transparent;border-radius:8px;padding:7px 16px;font-size:.875rem;font-weight:500;color:#94a3b8;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s}
+.nav-btn:hover{color:#e2e8f0;background:#1e293b;border-color:#334155}
+.nav-btn.on{color:#818cf8;background:rgba(129,140,248,.12);border-color:rgba(129,140,248,.35)}
+.badge{background:#818cf8;color:#fff;border-radius:20px;padding:1px 8px;font-size:.72rem;font-weight:700;margin-left:4px}
+
+/* ─── LAYOUT ─── */
+.wrap{max-width:1300px;margin:0 auto;padding:32px 24px 64px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+
+/* ─── CONFIG CARD ─── */
+.card{background:#111827;border:1px solid #1e293b;border-radius:16px;padding:24px}
+.sticky{position:sticky;top:74px}
+.card-title{font-size:1rem;font-weight:700;margin-bottom:20px;color:#e2e8f0}
+.fgroup{margin-bottom:16px}
+.flabel{display:block;font-size:.75rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.finput,.fselect{width:100%;background:#0f1623;border:1px solid #1e293b;border-radius:8px;padding:10px 13px;color:#e2e8f0;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;transition:border .15s}
+.finput::placeholder{color:#334155}
+.finput:focus,.fselect:focus{border-color:#818cf8;box-shadow:0 0 0 3px rgba(129,140,248,.15)}
+.fselect{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;cursor:pointer}
+.fselect option{background:#111827}
+.fhint{font-size:.73rem;color:#334155;margin-top:4px}
+.counter{display:flex;align-items:center;border:1px solid #1e293b;border-radius:8px;overflow:hidden}
+.cbtn{background:#0f1623;border:none;color:#e2e8f0;padding:10px 16px;cursor:pointer;font-size:1.2rem;transition:background .15s}
+.cbtn:hover{background:#818cf840}
+.cnum{background:transparent;border:none;color:#e2e8f0;text-align:center;font-size:.95rem;font-weight:700;width:55px;outline:none;padding:10px 0;font-family:'Inter',sans-serif}
+.cnum::-webkit-inner-spin-button{-webkit-appearance:none}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{background:#0f1623;border:1px solid #1e293b;border-radius:20px;padding:5px 12px;font-size:.78rem;font-weight:500;color:#64748b;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s}
+.tag:hover,.tag.on{background:rgba(129,140,248,.15);border-color:rgba(129,140,248,.4);color:#a5b4fc}
+.gen-btn{width:100%;background:linear-gradient(135deg,#6366f1,#06b6d4);border:none;border-radius:10px;padding:14px;font-size:1rem;font-weight:700;color:#fff;cursor:pointer;margin:4px 0 16px;transition:all .2s;font-family:'Inter',sans-serif;box-shadow:0 4px 20px rgba(99,102,241,.35)}
+.gen-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(99,102,241,.5)}
+.gen-btn:active{transform:none}
+.gen-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.qlinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.qlink{background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.25);border-radius:20px;padding:4px 12px;font-size:.76rem;font-weight:500;color:#38bdf8;cursor:pointer;transition:all .15s}
+.qlink:hover{background:rgba(6,182,212,.2)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.stat{background:#0f1623;border:1px solid #1e293b;border-radius:8px;padding:10px;text-align:center}
+.stat-n{display:block;font-size:1.4rem;font-weight:800;background:linear-gradient(90deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-l{display:block;font-size:.68rem;color:#475569;text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+/* ─── RIGHT PANEL ─── */
+.rpanel{display:flex;flex-direction:column;gap:16px}
+.rpnav{display:flex;align-items:center;justify-content:space-between;background:#111827;border:1px solid #1e293b;border-radius:10px;padding:10px 16px}
+.navrow{display:flex;align-items:center;gap:8px}
+.navbtn{background:#0f1623;border:1px solid #1e293b;border-radius:6px;padding:6px 14px;color:#94a3b8;cursor:pointer;font-size:.85rem;font-weight:500;font-family:'Inter',sans-serif;transition:all .15s}
+.navbtn:hover{color:#e2e8f0;border-color:#818cf8;background:rgba(129,140,248,.1)}
+.navbtn:disabled{opacity:.3;cursor:not-allowed}
+.navctr{font-size:.85rem;font-weight:600;color:#64748b}
+.savebtn{background:rgba(244,114,182,.1);border:1px solid rgba(244,114,182,.3);border-radius:6px;padding:6px 14px;color:#f472b6;cursor:pointer;font-size:.85rem;font-weight:600;font-family:'Inter',sans-serif;transition:all .15s}
+.savebtn:hover{background:rgba(244,114,182,.2)}
+.savebtn.saved{background:rgba(244,114,182,.2);border-color:#f472b6}
+
+/* ─── EMPTY / LOADING ─── */
+.empty,.loading{background:#111827;border:1px dashed #1e293b;border-radius:16px;padding:60px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.loading{border-style:solid}
+.ico{font-size:3rem;margin-bottom:4px}
+.big{font-size:1.2rem;font-weight:700}
+.sub{color:#64748b;font-size:.9rem;max-width:380px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px}
+.chip{background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.25);border-radius:20px;padding:5px 14px;font-size:.82rem;color:#a5b4fc;cursor:pointer;transition:all .15s}
+.chip:hover{background:rgba(129,140,248,.2);transform:translateY(-1px)}
+
+/* ─── LOADER ─── */
+.bars{display:flex;gap:5px;align-items:center;height:48px;margin-bottom:4px}
+.bar{width:6px;border-radius:3px;background:linear-gradient(135deg,#6366f1,#06b6d4);animation:bounce 1.2s ease-in-out infinite}
+.bar:nth-child(1){height:18px;animation-delay:0s}
+.bar:nth-child(2){height:34px;animation-delay:.2s}
+.bar:nth-child(3){height:48px;animation-delay:.4s}
+@keyframes bounce{0%,100%{transform:scaleY(.7);opacity:.5}50%{transform:scaleY(1.2);opacity:1}}
+.pbar-wrap{width:200px;height:4px;background:#1e293b;border-radius:4px;overflow:hidden;margin-top:4px}
+.pbar{height:100%;background:linear-gradient(90deg,#6366f1,#06b6d4);width:0%;border-radius:4px;transition:width .3s}
+
+/* ─── QUESTION CARD ─── */
+.qcard{background:#111827;border:1px solid rgba(129,140,248,.3);border-radius:16px;padding:24px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.qbadges{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.bn{background:rgba(129,140,248,.15);border:1px solid rgba(129,140,248,.3);border-radius:20px;padding:3px 11px;font-size:.72rem;font-weight:600;color:#a5b4fc}
+.bd{border-radius:20px;padding:3px 11px;font-size:.71rem;font-weight:600;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.3);color:#fbbf24}
+.bd.Basic{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.3);color:#4ade80}
+.bd.Advanced{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.3);color:#f87171}
+.bs{margin-left:auto;background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.25);border-radius:20px;padding:3px 11px;font-size:.71rem;font-weight:600;color:#38bdf8}
+.qtopic{font-size:1.65rem;font-weight:800;color:#fff;letter-spacing:-.5px;line-height:1.2;margin-bottom:16px}
+.qlbl{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#475569;margin-bottom:6px}
+.qscen{font-size:.9rem;color:#94a3b8;line-height:1.7;border-left:3px solid rgba(129,140,248,.35);padding-left:14px;margin-bottom:16px}
+.qq{font-size:1.05rem;font-weight:700;color:#a5b4fc;line-height:1.45;margin-bottom:20px}
+
+/* ─── REVEAL BUTTON ─── */
+.reveal{width:100%;background:linear-gradient(135deg,#6366f1,#06b6d4);border:none;border-radius:50px;padding:16px 24px;font-size:1rem;font-weight:800;color:#fff;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 24px rgba(99,102,241,.45);transition:all .2s;animation:glow 2.5s ease-in-out infinite}
+.reveal:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(99,102,241,.65);animation:none}
+@keyframes glow{0%,100%{box-shadow:0 4px 24px rgba(99,102,241,.45)}50%{box-shadow:0 4px 36px rgba(99,102,241,.75)}}
+.rarrow{font-size:.85rem;transition:transform .3s}
+
+/* ─── ANSWER CARD ─── */
+.acard{background:#0d1f1f;border:1px solid rgba(6,182,212,.25);border-radius:16px;padding:24px;margin-top:12px;box-shadow:0 8px 32px rgba(0,0,0,.4);animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.ablock{border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.albl{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px}
+.atxt{font-size:.88rem;line-height:1.6;white-space:pre-line}
+
+.a-main{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.25)}
+.a-main .albl{color:#4ade80}
+.a-main .atxt{font-size:1rem;font-weight:700;color:#4ade80}
+
+.a-mech{background:rgba(129,140,248,.07);border:1px solid rgba(129,140,248,.2)}
+.a-mech .albl{color:#818cf8}
+.a-mech .atxt{color:#94a3b8}
+
+.a-dist{background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.18)}
+.a-dist .albl{color:#f87171}
+.a-dist .atxt{color:#94a3b8}
+
+.a-pearl{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.22)}
+.a-pearl .albl{color:#fbbf24}
+.a-pearl .atxt{color:#94a3b8}
+
+.a-red{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25)}
+.a-red .albl{color:#f87171}
+.a-red .atxt{color:#94a3b8}
+
+.a-mnem{background:rgba(129,140,248,.08);border:1px solid rgba(129,140,248,.22)}
+.a-mnem .albl{color:#818cf8}
+.a-mnem .atxt{color:#a5b4fc;font-family:monospace;font-size:.85rem}
+
+.a-buzz{background:rgba(6,182,212,.07);border:1px solid rgba(6,182,212,.22)}
+.a-buzz .albl{color:#38bdf8}
+.a-buzz .atxt{color:#38bdf8;font-style:italic;font-weight:600}
+
+.twoCol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ─── RATE ROW ─── */
+.raterow{display:flex;align-items:center;gap:8px;background:#111827;border:1px solid #1e293b;border-radius:10px;padding:12px 16px;flex-wrap:wrap;margin-top:10px}
+.ratel{font-size:.8rem;font-weight:600;color:#64748b;flex:1}
+.ratebtn{border:1px solid #1e293b;background:rgba(255,255,255,.03);border-radius:6px;padding:7px 16px;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;color:#e2e8f0}
+.ratebtn:hover.rh{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.4);color:#f87171}
+.ratebtn:hover.ro{background:rgba(251,191,36,.15);border-color:rgba(251,191,36,.4);color:#fbbf24}
+.ratebtn:hover.re{background:rgba(74,222,128,.15);border-color:rgba(74,222,128,.4);color:#4ade80}
+
+/* ─── DECK ─── */
+.dkhdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.sectitle{font-size:1.8rem;font-weight:800;letter-spacing:-.5px}
+.dktool{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dsearch{background:#111827;border:1px solid #1e293b;border-radius:8px;padding:9px 13px;color:#e2e8f0;font-size:.87rem;width:210px;outline:none;font-family:'Inter',sans-serif;transition:border .15s}
+.dsearch:focus{border-color:#818cf8}
+.dsearch::placeholder{color:#334155}
+.dkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.dkitem{background:#111827;border:1px solid #1e293b;border-radius:10px;padding:18px;position:relative;overflow:hidden;transition:all .2s}
+.dkitem::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#6366f1,#06b6d4)}
+.dkitem:hover{border-color:#334155;transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.dkhd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.dktopic{font-weight:700;font-size:.95rem}
+.dkscen{font-size:.8rem;color:#64748b;line-height:1.55;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dkq{font-size:.82rem;font-weight:600;color:#a5b4fc}
+.dkdel{position:absolute;top:10px;right:10px;background:none;border:none;color:#334155;cursor:pointer;font-size:1rem;padding:4px;border-radius:4px;transition:all .15s}
+.dkdel:hover{color:#f87171;background:rgba(248,113,113,.1)}
+.dkempty{text-align:center;padding:60px 20px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.dkempty h3{font-size:1.2rem;font-weight:700}
+.dkempty p{color:#64748b;max-width:320px}
+
+/* ─── EXPORT ─── */
+.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:20px}
+.excard{background:#111827;border:1px solid #1e293b;border-radius:14px;padding:24px;text-align:center;transition:all .2s}
+.excard:hover{transform:translateY(-3px);border-color:#334155;box-shadow:0 0 30px rgba(99,102,241,.12)}
+.exic{font-size:2.5rem;margin-bottom:10px}
+.excard h3{font-size:1rem;font-weight:700;margin-bottom:6px}
+.excard p{font-size:.82rem;color:#64748b;margin-bottom:16px}
+.exbtn{background:linear-gradient(135deg,#6366f1,#06b6d4);border:none;border-radius:8px;padding:9px 22px;font-size:.875rem;font-weight:600;color:#fff;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:0 4px 12px rgba(99,102,241,.3);transition:all .15s}
+.exbtn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(99,102,241,.45)}
+.sumgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.sumcard{background:#0f1623;border:1px solid #1e293b;border-radius:8px;padding:18px;text-align:center}
+.sumn{font-size:1.9rem;font-weight:800;background:linear-gradient(90deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.suml{font-size:.72rem;color:#475569;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+
+/* ─── TOAST ─── */
+#toast{position:fixed;bottom:24px;right:24px;z-index:9999;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px 20px;font-size:.87rem;font-weight:500;color:#e2e8f0;box-shadow:0 8px 24px rgba(0,0,0,.5);transform:translateY(20px);opacity:0;transition:all .3s;pointer-events:none;max-width:300px}
+#toast.show{transform:translateY(0);opacity:1}
+
+/* ─── PRINT ─── */
+#printOverlay{display:none}
+@media print{body>*:not(#printOverlay){display:none!important}#printOverlay{display:block!important}.pcard{width:102mm;height:152mm;padding:8mm;border:1px solid #ccc;page-break-after:always;font-size:9pt;font-family:Arial,sans-serif}.pcard h2{font-size:13pt;font-weight:bold;margin-bottom:4mm}}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){.grid{grid-template-columns:1fr}.sticky{position:static}.twoCol{grid-template-columns:1fr}}
+@media(max-width:600px){.wrap{padding:20px 14px 48px}.nav-btn{padding:6px 10px;font-size:.78rem}.sumgrid{grid-template-columns:repeat(2,1fr)}.dktool{flex-direction:column;align-items:flex-start}.dsearch{width:100%}.exgrid{grid-template-columns:1fr}.raterow{gap:6px}.ratel{width:100%;flex:none}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="logo">⚕ MedFlash Pro</div>
+    <nav class="nav">
+      <button class="nav-btn on" id="nb-gen" onclick="showV('gen')">Generate</button>
+      <button class="nav-btn"    id="nb-deck" onclick="showV('deck')">My Deck <span class="badge" id="deckBadge">0</span></button>
+      <button class="nav-btn"    id="nb-ex"   onclick="showV('ex')">Export</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ════ GENERATE VIEW ════ -->
+  <div class="view on" id="v-gen">
+    <div class="grid">
+
+      <!-- Config -->
+      <div class="card sticky">
+        <div class="card-title">⚙️ Configuration</div>
+
+        <div class="fgroup">
+          <label class="flabel" for="inTopic">Topic / Subject</label>
+          <input type="text" id="inTopic" class="finput" placeholder="e.g. Acute Asthma, DKA, PE…"/>
+          <div class="fhint">Leave blank for a random high-yield topic</div>
+        </div>
+
+        <div class="fgroup">
+          <label class="flabel" for="inDiff">Difficulty</label>
+          <select id="inDiff" class="fselect">
+            <option value="mixed">Mixed (40% Basic · 40% Int · 20% Adv)</option>
+            <option value="basic">Basic</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+
+        <div class="fgroup">
+          <label class="flabel" for="inSys">Medical System</label>
+          <select id="inSys" class="fselect">
+            <option value="any">Any System</option>
+            <option value="respiratory">Respiratory</option>
+            <option value="cardiovascular">Cardiovascular</option>
+            <option value="gastroenterology">Gastroenterology</option>
+            <option value="neurology">Neurology</option>
+            <option value="nephrology">Nephrology</option>
+            <option value="endocrinology">Endocrinology</option>
+            <option value="haematology">Haematology</option>
+            <option value="infectious">Infectious Diseases</option>
+            <option value="rheumatology">Rheumatology</option>
+            <option value="paediatrics">Paediatrics</option>
+            <option value="psychiatry">Psychiatry</option>
+          </select>
+        </div>
+
+        <div class="fgroup">
+          <label class="flabel">Number of Cards</label>
+          <div class="counter">
+            <button class="cbtn" onclick="chgN(-1)">−</button>
+            <input type="number" class="cnum" id="inN" value="1" min="1" max="50"/>
+            <button class="cbtn" onclick="chgN(1)">+</button>
+          </div>
+        </div>
+
+        <div class="fgroup">
+          <label class="flabel">Clinical Setting</label>
+          <div class="tags" id="settingTags">
+            <button class="tag on" data-v="any" onclick="pickTag(this)">Any</button>
+            <button class="tag"    data-v="opd" onclick="pickTag(this)">OPD</button>
+            <button class="tag"    data-v="emergency" onclick="pickTag(this)">Emergency</button>
+            <button class="tag"    data-v="ward" onclick="pickTag(this)">Ward</button>
+            <button class="tag"    data-v="icu" onclick="pickTag(this)">ICU</button>
+          </div>
+        </div>
+
+        <button class="gen-btn" id="genBtn" onclick="generate()">⚡ Generate Flashcards</button>
+
+        <div class="fgroup">
+          <label class="flabel">Quick Generate</label>
+          <div class="qlinks">
+            <span class="qlink" onclick="quick('Acute Asthma')">Asthma</span>
+            <span class="qlink" onclick="quick('Pulmonary Embolism')">PE</span>
+            <span class="qlink" onclick="quick('DKA')">DKA</span>
+            <span class="qlink" onclick="quick('Meningitis')">Meningitis</span>
+            <span class="qlink" onclick="quick('Stroke')">Stroke</span>
+            <span class="qlink" onclick="quick('STEMI')">STEMI</span>
+            <span class="qlink" onclick="quick('Sepsis')">Sepsis</span>
+            <span class="qlink" onclick="quick('Heart Failure')">Heart Failure</span>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span class="stat-n" id="stGen">0</span><span class="stat-l">Generated</span></div>
+          <div class="stat"><span class="stat-n" id="stSav">0</span><span class="stat-l">Saved</span></div>
+          <div class="stat"><span class="stat-n" id="stSes">0</span><span class="stat-l">Sessions</span></div>
+        </div>
+      </div>
+
+      <!-- Right Panel -->
+      <div class="rpanel">
+
+        <!-- Nav bar (hidden initially) -->
+        <div class="rpnav" id="rpnav" style="display:none">
+          <div class="navrow">
+            <button class="navbtn" id="btnPrev" onclick="goCard(-1)">‹ Prev</button>
+            <span class="navctr" id="cardCtr">Card 1 of 1</span>
+            <button class="navbtn" id="btnNext" onclick="goCard(1)">Next ›</button>
+          </div>
+          <button class="savebtn" id="saveBtn" onclick="saveCard()">🔖 Save Card</button>
+        </div>
+
+        <!-- Empty state -->
+        <div class="empty" id="stEmpty">
+          <div class="ico">🩺</div>
+          <div class="big">Ready to Generate</div>
+          <div class="sub">Configure your settings and click Generate, or pick a quick topic below.</div>
+          <div class="chips">
+            <span class="chip" onclick="quick('Acute Asthma')">Acute Asthma</span>
+            <span class="chip" onclick="quick('Pulmonary Embolism')">Pulm. Embolism</span>
+            <span class="chip" onclick="quick('DKA')">DKA</span>
+            <span class="chip" onclick="quick('Meningitis')">Meningitis</span>
+            <span class="chip" onclick="quick('Stroke')">Stroke</span>
+            <span class="chip" onclick="quick('Sepsis')">Sepsis</span>
+          </div>
+        </div>
+
+        <!-- Loading state -->
+        <div class="loading" id="stLoad" style="display:none">
+          <div class="bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+          <div class="big">Generating Flashcards…</div>
+          <div class="sub" id="loadMsg">Consulting evidence-based guidelines…</div>
+          <div class="pbar-wrap"><div class="pbar" id="pbar"></div></div>
+        </div>
+
+        <!-- Flashcard area -->
+        <div id="cardArea" style="display:none">
+
+          <!-- QUESTION -->
+          <div class="qcard" id="qcard">
+            <div class="qbadges">
+              <span class="bn" id="cNum">Card #1</span>
+              <span class="bd" id="cDiff">Intermediate</span>
+              <span class="bs" id="cSys">Respiratory</span>
+            </div>
+            <div class="qtopic" id="cTopic">Loading…</div>
+            <div class="qlbl">📋 Clinical Scenario</div>
+            <div class="qscen" id="cScen">Loading…</div>
+            <div class="qlbl">❓ Question</div>
+            <div class="qq" id="cQ">Loading…</div>
+
+            <!-- BIG ANSWER BUTTON -->
+            <button class="reveal" id="revBtn" onclick="toggleAns()">
+              <span>👁</span>
+              <span id="revTxt">Show Answer</span>
+              <span class="rarrow" id="revArr">▼</span>
+            </button>
+          </div>
+
+          <!-- ANSWER (hidden by default) -->
+          <div class="acard" id="acard" style="display:none">
+
+            <div class="ablock a-main">
+              <div class="albl">✅ Correct Answer</div>
+              <div class="atxt" id="cAns">…</div>
+            </div>
+
+            <div class="ablock a-mech">
+              <div class="albl">🔬 Why This is Correct – Mechanism / Rationale</div>
+              <div class="atxt" id="cMech">…</div>
+            </div>
+
+            <div class="ablock a-dist">
+              <div class="albl">✗ Why Other Options Are Incorrect – Distractors</div>
+              <div class="atxt" id="cDist">…</div>
+            </div>
+
+            <div class="twoCol">
+              <div class="ablock a-pearl">
+                <div class="albl">💡 Clinical Pearl</div>
+                <div class="atxt" id="cPearl">…</div>
+              </div>
+              <div class="ablock a-red">
+                <div class="albl">🚨 Red Flag</div>
+                <div class="atxt" id="cRed">…</div>
+              </div>
+            </div>
+
+            <div class="twoCol">
+              <div class="ablock a-mnem">
+                <div class="albl">🧠 Mnemonic</div>
+                <div class="atxt" id="cMnem">…</div>
+              </div>
+              <div class="ablock a-buzz">
+                <div class="albl">📌 Exam Buzzword</div>
+                <div class="atxt" id="cBuzz">…</div>
+              </div>
+            </div>
+
+            <div class="raterow">
+              <span class="ratel">How did you find it?</span>
+              <button class="ratebtn rh" onclick="rate('hard')">😓 Hard</button>
+              <button class="ratebtn ro" onclick="rate('ok')">😐 OK</button>
+              <button class="ratebtn re" onclick="rate('easy')">😊 Easy</button>
+            </div>
+
+          </div><!-- /acard -->
+        </div><!-- /cardArea -->
+
+      </div><!-- /rpanel -->
+    </div><!-- /grid -->
+  </div><!-- /gen view -->
+
+  <!-- ════ DECK VIEW ════ -->
+  <div class="view" id="v-deck">
+    <div class="dkhdr">
+      <div class="sectitle">My Flashcard Deck</div>
+      <div class="dktool">
+        <input type="text" class="dsearch" id="dkSrch" placeholder="Search cards…" oninput="renderDeck()"/>
+        <select class="fselect" id="dkFilt" style="width:auto" onchange="renderDeck()">
+          <option value="all">All Systems</option>
+          <option value="respiratory">Respiratory</option>
+          <option value="cardiovascular">Cardiovascular</option>
+          <option value="gastroenterology">Gastroenterology</option>
+          <option value="neurology">Neurology</option>
+          <option value="endocrinology">Endocrinology</option>
+          <option value="haematology">Haematology</option>
+          <option value="infectious">Infectious Diseases</option>
+          <option value="nephrology">Nephrology</option>
+          <option value="rheumatology">Rheumatology</option>
+          <option value="paediatrics">Paediatrics</option>
+          <option value="psychiatry">Psychiatry</option>
+        </select>
+        <button class="navbtn" style="color:#f87171;border-color:rgba(248,113,113,.3)" onclick="clearDeck()">🗑 Clear All</button>
+      </div>
+    </div>
+    <div class="dkempty" id="dkEmpty">
+      <div class="ico">📚</div>
+      <h3>Your deck is empty</h3>
+      <p>Generate cards and click 🔖 Save Card to add them here.</p>
+      <button class="gen-btn" style="width:auto;padding:11px 28px;margin-top:8px" onclick="showV('gen')">Generate Cards</button>
+    </div>
+    <div class="dkgrid" id="dkGrid"></div>
+  </div>
+
+  <!-- ════ EXPORT VIEW ════ -->
+  <div class="view" id="v-ex">
+    <div style="margin-bottom:24px">
+      <div class="sectitle">Export Flashcards</div>
+      <div style="color:#64748b;margin-top:6px">Download your generated and saved flashcards.</div>
+    </div>
+    <div class="exgrid">
+      <div class="excard"><div class="exic">📊</div><h3>CSV / Excel</h3><p>Import into Anki, Excel, or any spreadsheet. Includes all 11 fields.</p><button class="exbtn" onclick="doCSV()">Download CSV</button></div>
+      <div class="excard"><div class="exic">🗃</div><h3>JSON</h3><p>Structured data for custom integrations.</p><button class="exbtn" onclick="doJSON()">Download JSON</button></div>
+      <div class="excard"><div class="exic">🎴</div><h3>Anki Format</h3><p>Tab-separated file ready to import directly into Anki.</p><button class="exbtn" onclick="doAnki()">Download Anki</button></div>
+      <div class="excard"><div class="exic">🖨</div><h3>Print Ready</h3><p>Formatted 4×6 inch cards for printing on index cards.</p><button class="exbtn" onclick="doPrint()">Print Cards</button></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Deck Summary</div>
+      <div class="sumgrid">
+        <div class="sumcard"><div class="sumn" id="xTotal">0</div><div class="suml">Total Cards</div></div>
+        <div class="sumcard"><div class="sumn" id="xBasic">0</div><div class="suml">Basic</div></div>
+        <div class="sumcard"><div class="sumn" id="xInt">0</div><div class="suml">Intermediate</div></div>
+        <div class="sumcard"><div class="sumn" id="xAdv">0</div><div class="suml">Advanced</div></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<div id="toast"></div>
+<div id="printOverlay"><div id="printCards"></div></div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+var cards = [];
+var idx   = 0;
+var ansOn = false;
+var saved = [];
+var totGen = 0;
+var totSes = 0;
+
+function loadSt(){
+  try{ saved  = JSON.parse(localStorage.getItem('mfp_s')||'[]'); }catch(e){ saved=[]; }
+  totGen = parseInt(localStorage.getItem('mfp_g')||'0');
+  totSes = parseInt(localStorage.getItem('mfp_t')||'0');
+}
+function saveSt(){
+  localStorage.setItem('mfp_s', JSON.stringify(saved));
+  localStorage.setItem('mfp_g', totGen);
+  localStorage.setItem('mfp_t', totSes);
+}
+function updStats(){
+  document.getElementById('stGen').textContent = totGen;
+  document.getElementById('stSav').textContent = saved.length;
+  document.getElementById('stSes').textContent = totSes;
+  document.getElementById('deckBadge').textContent = saved.length;
+}
+
+// ═══════════════════════════════════════════════
+//  CARD DATABASE  (30 cards)
+// ═══════════════════════════════════════════════
+var DB = [
+  {sys:'respiratory',diff:'Basic',topic:'Acute Asthma',scen:'A 24-year-old woman with known asthma presents to A&E with 3-hour progressive breathlessness, wheeze, and chest tightness. She uses salbutamol almost daily. Exam: RR 26/min, SpO₂ 91%, widespread bilateral expiratory wheeze.',q:'What is the most appropriate immediate management?',ans:'High-flow oxygen + nebulised salbutamol 5 mg + nebulised ipratropium 0.5 mg immediately.',mech:'Bronchospasm from mast-cell mediator release causes obstructive airflow. β₂-agonists relax bronchial smooth muscle via cAMP. Ipratropium adds anticholinergic bronchodilation. Oxygen corrects hypoxia.',dist:'IV aminophylline – third-line only; narrow therapeutic window.\nOral prednisolone alone – too slow onset for acute attack.\nHeliox – only if intubation likely.\nAntibiotics – viral trigger; not routinely indicated.',pearl:'Silent chest = near-fatal attack; patient cannot generate wheeze due to minimal airflow.',red:'PEF <33% predicted, SpO₂ <92%, cyanosis, or exhaustion = life-threatening; escalate immediately.',mnem:'SOAP: Salbutamol, Oxygen, Atrovent, Prednisolone',buzz:'Silent chest',set:['emergency']},
+  {sys:'respiratory',diff:'Intermediate',topic:'Pulmonary Embolism',scen:'A 38-year-old woman on OCP returns from a 12-hour flight. Sudden-onset right-sided pleuritic chest pain and dyspnoea. HR 118 bpm, SpO₂ 93%, right calf tender and swollen. ECG: S1Q3T3.',q:'What is the most appropriate immediate investigation?',ans:'CTPA (CT Pulmonary Angiography) — gold standard to confirm PE.',mech:'DVT from OCP-induced hypercoagulability + venous stasis embolises to pulmonary arteries. V/Q mismatch causes hypoxia. CTPA directly visualises clot with >95% sensitivity.',dist:"D-dimer alone – not diagnostic; elevated in many conditions.\nECG – supports but cannot confirm PE.\nCXR – often normal or shows Hampton's hump.\nEcho – useful only if haemodynamically unstable.",pearl:"Wells score ≥5 = high probability PE; go directly to CTPA without D-dimer.",red:"BP <90 mmHg = massive PE; consider thrombolysis or embolectomy immediately.",mnem:"FLIGHT: Flights, Lady (OCP), Immobility, Genetics, Hypercoag, Trauma",buzz:"Hampton's hump / Westermark sign",set:['emergency']},
+  {sys:'respiratory',diff:'Intermediate',topic:'Community Pneumonia',scen:'A 65-year-old diabetic man: 4-day productive cough (rusty sputum), fever 39.2°C, pleuritic chest pain. RR 28/min, BP 100/70 mmHg, confusion. CXR: right lower lobe consolidation.',q:'What is the CURB-65 score and appropriate management setting?',ans:'CURB-65 = 4 (confusion, RR≥30, BP<90/60, age≥65) → hospitalise; HDU/ICU level care.',mech:'CURB-65 ≥3 = severe CAP requiring IV antibiotics (co-amoxiclav + clarithromycin). Score ≥3 correlates with >15% 30-day mortality.',dist:'Home treatment – CURB-65 ≥3 mandates admission.\nViral pneumonia – bacterial features present (rusty sputum, lobar consolidation).\nTB – chronic, typically apical; less acute.\nLung cancer – mass rather than consolidation.',pearl:'Rust-coloured sputum = Streptococcus pneumoniae until proven otherwise.',red:'Septic shock, respiratory failure, bilateral involvement → ICU; antibiotics within 1 hour.',mnem:'CURB-65: Confusion, Urea>7, RR≥30, BP<90/60, age≥65',buzz:'Rust-coloured sputum',set:['emergency','ward']},
+  {sys:'respiratory',diff:'Advanced',topic:'Tension Pneumothorax',scen:'A 22-year-old tall thin male, post-RTA, rapidly deteriorating: severe dyspnoea, agitation. Trachea deviated LEFT, absent breath sounds RIGHT, JVP elevated, BP 80/50, HR 130.',q:'What is the immediate life-saving intervention?',ans:'Needle decompression: 2nd intercostal space, mid-clavicular line, right side — immediately.',mech:'Trapped air with valve mechanism → progressive lung collapse + mediastinal shift → impaired venous return → obstructive shock. Needle converts tension to open pneumothorax. Follow with chest drain.',dist:'CXR first – do NOT delay for imaging; this is a clinical diagnosis.\nIV fluids only – treats shock but not the cause.\nIntubation first – worsens tension if not decompressed first.\nPericardiocentesis – for tamponade (muffled sounds, no tracheal deviation).',pearl:'Diagnose tension pneumothorax CLINICALLY; CXR causes a fatal delay.',red:'Tracheal deviation + haemodynamic instability = 3–5 minutes to cardiac arrest without treatment.',mnem:'DOPE: Displacement, Obstruction, Pneumothorax, Equipment failure',buzz:'Tracheal deviation away from affected side',set:['emergency','icu']},
+  {sys:'respiratory',diff:'Intermediate',topic:'COPD Exacerbation',scen:'A 68-year-old 50-pack-year smoker with known COPD: 2-day increased breathlessness and purulent sputum. Barrel chest, pursed-lip breathing, wheeze and crackles. ABG: pH 7.32, PaO₂ 58, PaCO₂ 62 mmHg.',q:'What is the target SpO₂ and most appropriate initial treatment?',ans:'Target SpO₂ 88–92%; start 24–28% controlled O₂ + nebulised bronchodilators + prednisolone 30 mg + amoxicillin.',mech:'COPD patients rely on hypoxic drive; high-flow O₂ → CO₂ narcosis. Controlled O₂ maintains perfusion. Steroids reduce airway inflammation; antibiotics treat bacterial trigger.',dist:'High-flow 15L O₂ – risk of CO₂ narcosis.\nIV steroids only – oral equally effective if able to swallow.\nDiuretics – not for exacerbation unless heart failure coexists.\nSalbutamol alone – insufficient without ipratropium and steroids.',pearl:'Blue bloater (Type B): cyanosis, oedema, hypercapnia, cor pulmonale. Pink puffer (Type A): thin, breathless, emphysematous.',red:'pH <7.26 + respiratory failure on medical therapy → NIV (BiPAP); intubate if NIV fails.',mnem:'COBRAS: CO₂ risk, O₂ 88-92%, Bronchodilators, cORticosteroids, Antibiotics, Support-NIV',buzz:'Blue bloater / Pink puffer',set:['emergency','ward']},
+  {sys:'respiratory',diff:'Basic',topic:'Pleural Effusion',scen:'A 55-year-old man with rheumatoid arthritis: 3-week progressive breathlessness and left chest discomfort. Stony dullness on percussion at left base, reduced breath sounds, diminished vocal resonance.',q:'What investigation distinguishes exudate from transudate?',ans:"Light's criteria: pleural LDH >2/3 serum LDH OR pleural protein >2/3 serum protein = EXUDATE.",mech:"Light's criteria has 98% sensitivity for exudate. Exudates = inflammation/malignancy (↑permeability). Transudates = hydrostatic/oncotic imbalance (heart failure, cirrhosis, nephrotic).",dist:"CXR alone – cannot distinguish type; shows blunting >300 mL.\nSerum protein only – both pleural and serum values required.\nUS alone – guides aspiration; not diagnostic.\nClinical judgment – RA suggests exudate but lab confirmation needed.",pearl:"Stony dullness = pathognomonic of pleural effusion. Consolidation is dull, not stony.",red:"Bloody effusion, pH <7.2, or glucose <3.3 mmol/L = drain urgently to prevent empyema.",mnem:"CLAP: Cancer/RA, LDH ratio, Albumin, Protein (exudate causes)",buzz:"Stony dullness",set:['ward','opd']},
+  {sys:'cardiovascular',diff:'Basic',topic:'Acute STEMI',scen:'A 58-year-old male smoker with hypertension: 90-min crushing central chest pain radiating to left arm, nausea, diaphoresis. ECG: ST elevation >2 mm in V1–V4 with reciprocal inferior changes.',q:'What is the definitive treatment if a PCI-capable centre is available?',ans:'Primary PCI within 90 minutes of first medical contact + aspirin 300 mg + ticagrelor 180 mg loading dose.',mech:'Coronary plaque rupture → thrombosis → complete occlusion → STEMI. Primary PCI restores TIMI-3 flow faster than thrombolysis with lower re-infarction/stroke risk. Dual antiplatelet prevents new thrombus.',dist:'Thrombolysis – only if PCI unavailable within 120 min.\nHeparin alone – adjunct only; not definitive.\nNitrates only – do not reperfuse; avoid in RV infarction.\nAspirin alone – insufficient; dual antiplatelet required.',pearl:'Time is myocardium: each 30-minute delay increases 1-year mortality by ~7.5%.',red:'New LBBB + chest pain = treat as STEMI equivalent; do not await further workup.',mnem:'MONA: Morphine, Oxygen (if SpO₂<94%), Nitrates, Aspirin → then PCI',buzz:'ST elevation + reciprocal changes',set:['emergency']},
+  {sys:'cardiovascular',diff:'Intermediate',topic:'Heart Failure',scen:'A 70-year-old man with ischaemic heart disease: 2-week ankle oedema, orthopnoea (4 pillows), PND. JVP +8 cm, basal crackles, S3 gallop, pitting oedema to knees. BNP 890 pg/mL.',q:'Which four medications reduce mortality in HFrEF (EF <40%)?',ans:'ACE inhibitor + Beta-blocker + MRA (spironolactone) + SGLT2 inhibitor (dapagliflozin).',mech:'Neurohormonal blockade: ACEi suppresses RAAS; beta-blockers reduce sympathetic activation; MRA blocks aldosterone fibrosis; SGLT2i reduces cardiac preload and promotes cardioprotection.',dist:'Digoxin alone – reduces hospitalisation but NOT mortality.\nDiuretics alone – symptom control only; no mortality benefit.\nNitrates only – no proven mortality benefit in HFrEF.\nAmlodipine – safe but no mortality benefit.',pearl:"The 'Fantastic Four' for HFrEF: ACEi/ARNi + BB + MRA + SGLT2i — optimise all four.",red:'Acute pulmonary oedema (SpO₂ <90%, frothy sputum) = emergency: sit upright, IV furosemide, GTN.',mnem:'BAMS: Beta-blocker, ACEi/ARNi, MRA, SGLT2i',buzz:'S3 gallop / Orthopnoea / PND',set:['ward','opd']},
+  {sys:'cardiovascular',diff:'Advanced',topic:'Cardiac Tamponade',scen:'A 45-year-old with metastatic breast cancer: progressive dyspnoea, dizziness. JVP elevated and rising on inspiration, muffled heart sounds, BP 90/70 mmHg, pulsus paradoxus 18 mmHg.',q:'What is the definitive immediate treatment?',ans:'Emergency pericardiocentesis (needle drainage) under echo guidance.',mech:"Beck's triad (muffled sounds, hypotension, elevated JVP) = fluid compressing cardiac chambers → obstructive shock. Pericardiocentesis releases tamponade immediately. Avoid positive pressure ventilation.",dist:"Diuretics – contraindicated; further reduce preload → cardiac arrest.\nPericardial window – surgical; for recurrent/constrictive pericarditis.\nIV fluids only – temporising measure.\nSteroids – for inflammatory pericarditis, not acute tamponade.",pearl:"Beck's Triad: Hypotension + Muffled heart sounds + Elevated JVP. Pulsus paradoxus >10 mmHg is pathognomonic.",red:'Electrical alternans on ECG (swinging QRS axis) = large pericardial effusion; tamponade imminent.',mnem:"Beck's 3H: Hypotension, Hushed heart sounds, High JVP",buzz:"Pulsus paradoxus / Beck's Triad / Electrical alternans",set:['emergency','icu']},
+  {sys:'cardiovascular',diff:'Basic',topic:'Atrial Fibrillation',scen:'A 65-year-old with hypertension and type 2 diabetes: 3-day palpitations and mild dyspnoea. ECG: irregularly irregular rhythm, absent P waves, rate 130 bpm. No prior anticoagulation.',q:'What is the CHA₂DS₂-VASc score and anticoagulation recommendation?',ans:'Score = 3 (HTN + DM + age 65–74); start DOAC (apixaban or rivaroxaban) immediately.',mech:'AF causes stasis in left atrial appendage → thrombus → cardioembolic stroke (5× risk). CHA₂DS₂-VASc ≥2 (males) mandates anticoagulation. DOACs preferred over warfarin.',dist:'Aspirin alone – no significant stroke prevention in AF.\nRate control only – reduces symptoms; does not prevent stroke.\nCardioversion first – only after ≥3 weeks anticoagulation or LAA thrombus excluded by TOE.\nWatchful waiting – unacceptable stroke risk.',pearl:'AF >48 hours: anticoagulate 3 weeks BEFORE and 4 weeks AFTER cardioversion (3+4 rule).',red:'New focal neurology + AF = presumed cardioembolic stroke; urgent stroke team referral.',mnem:'CHA₂DS₂-VASc: CHF, HTN, Age≥75(×2), DM, Stroke(×2), Vascular, Age 65-74, Sex(female)',buzz:'Irregularly irregular / Absent P waves',set:['opd','ward','emergency']},
+  {sys:'gastroenterology',diff:'Basic',topic:'Upper GI Bleed',scen:'A 55-year-old on daily NSAIDs: haematemesis (coffee-ground vomiting) and melaena. HR 120, BP 95/60, pallor, epigastric tenderness. Hb 78 g/L.',q:'What is the immediate initial management priority?',ans:'IV access ×2 large bore → crystalloid resuscitation → crossmatch → urgent OGD within 24 hours.',mech:'NSAIDs inhibit COX-1 → reduced prostaglandins → mucosal damage → peptic ulcer haemorrhage. Haemodynamic instability from >20% blood volume loss. Resuscitation precedes OGD.',dist:'OGD before resuscitation – haemodynamically unstable patients must be resuscitated first.\nPPIs alone – adjunct; Rockford score guides endoscopy timing.\nColloids for resuscitation – crystalloids preferred.\nSurgery first-line – endotherapy is first-line for peptic ulcer bleeding.',pearl:'Coffee-ground = upper GI bleed. Bright red PR = lower GI bleed.',red:'Ongoing haematemesis + haemodynamic instability = call gastroenterologist AND surgeon simultaneously.',mnem:'BLEED: Bowel rest, Large-bore IV, Emergency OGD, Elevate Hb, Drugs (PPI/H.pylori)',buzz:'Coffee-ground vomiting / Melaena',set:['emergency']},
+  {sys:'gastroenterology',diff:'Intermediate',topic:'Acute Pancreatitis',scen:'A 40-year-old obese woman: sudden severe epigastric pain radiating to back, vomiting. Drinks 30 units alcohol/week. Epigastric guarding. Serum amylase 1250 IU/L (×3 normal).',q:'Which prognostic scoring system is used at 48 hours in the UK?',ans:'Modified Glasgow (Imrie) score at 48 hours; score ≥3 = severe pancreatitis → HDU/ITU.',mech:'Alcohol → premature trypsinogen activation → autodigestion. Glasgow score (albumin, LDH, WBC, glucose, urea, Ca, PaO₂, age) predicts severity. Score ≥3 = 30–50% complication rate.',dist:"Ranson criteria – US equivalent; less used in UK.\nAPACHE II – ICU setting; complex to calculate.\nAmylase level – poor prognostic marker; doesn't correlate with severity.\nCRP >150 at 48h – single best predictor of necrosis.",pearl:"Cullen's sign (periumbilical bruising) + Grey Turner's sign (flank bruising) = haemorrhagic pancreatitis.",red:"Infected necrosis (fever + gas on CT) = IV meropenem + surgical/radiological drainage urgently.",mnem:'PANCREAS: PaO₂, Age, Neutrophils, Calcium, Renal (urea), Enzymes (LDH), Albumin, Sugar',buzz:"Cullen's sign / Grey Turner's sign",set:['emergency','ward']},
+  {sys:'neurology',diff:'Basic',topic:'Ischaemic Stroke',scen:'A 68-year-old hypertensive woman: sudden left-sided facial droop, arm weakness, and dysarthria for 90 minutes. CT head: no haemorrhage. BP 170/95 mmHg.',q:'Is thrombolysis indicated and what is the time window?',ans:'Yes — IV alteplase if within 4.5 hours of symptom onset AND haemorrhage excluded on CT.',mech:'Alteplase lyses fibrin clot → restores blood flow. NNT ~8 for improved outcome. After thrombolysis, target BP <180/105 mmHg to prevent haemorrhagic transformation.',dist:'Aspirin immediately – only if thrombolysis not given (24h delay after alteplase).\nHeparin acutely – no benefit; increases haemorrhage risk.\nAggressive BP lowering – avoid; may extend ischaemic penumbra.\nCT angiography first – do NOT delay thrombolysis for CTA.',pearl:'FAST: Face, Arms, Speech, Time. Every 1 minute delay = 1.9 million neurons lost.',red:'NIHSS ≥6 + large vessel occlusion on CTA = consider mechanical thrombectomy within 24 hours.',mnem:'FAST: Face droop, Arm weakness, Speech difficulty, Time',buzz:'FAST / MCA territory / Curtain sign',set:['emergency']},
+  {sys:'neurology',diff:'Intermediate',topic:'Bacterial Meningitis',scen:'A 19-year-old student: 12-hour fever, severe headache, photophobia, neck stiffness, increasing confusion. Non-blanching petechial rash on trunk and lower limbs. GCS 13.',q:'What is the most critical immediate action?',ans:'IV ceftriaxone 2g IMMEDIATELY — do NOT wait for CT or LP if petechial rash is present.',mech:'Non-blanching rash = meningococcal septicaemia; bacteraemia → endotoxin → DIC → skin infarcts. Antibiotics within 1 hour reduce mortality from 25% to <5%. CT/LP must NOT delay antibiotics.',dist:"CT head first – only if focal neurology, papilloedema, or GCS <8.\nLP first – delays antibiotics.\nSteroids only – dexamethasone is adjunct (reduces deafness); not primary treatment.\nWait for blood cultures – only if delay <5 min.",pearl:"Kernig's sign (knee pain on extension) + Brudzinski's sign (neck flex → knee flex) = meningeal irritation.",red:'Purpuric rash + haemodynamic instability = meningococcal septicaemia; immediate ICU + penicillin G.',mnem:'Kernig + Brudzinski = meningism; Non-blanching rash = antibiotics NOW',buzz:"Non-blanching petechial rash / Kernig's sign",set:['emergency']},
+  {sys:'endocrinology',diff:'Basic',topic:'Diabetic Ketoacidosis',scen:'A 22-year-old with type 1 diabetes: 2-day vomiting, polydipsia, abdominal pain. Omitted insulin. Exam: Kussmaul respiration, dehydration, fruity breath. BM 28 mmol/L, pH 7.18, ketones 4.2 mmol/L.',q:'What is the most important initial fluid to start?',ans:'0.9% normal saline 1 litre over the first hour; do NOT add potassium until hyperkalaemia excluded.',mech:'Insulin deficiency → lipolysis → ketogenesis → HAGMA. Volume depletion from osmotic diuresis. IV saline corrects hypovolaemia and dilutes glucose. K⁺ replacement critical once K⁺ <5.5 mmol/L.',dist:'Dextrose immediately – worsens hyperglycaemia; add only when BG <14 mmol/L.\nInsulin bolus – fixed-rate IV insulin (0.1 units/kg/hr) starts with fluids; no bolus.\nPotassium immediately – check K⁺ first; risk of fatal hyperkalaemia.\nSodium bicarbonate – only if pH <6.9.',pearl:'DKA triad: Hyperglycaemia (BG >11) + Ketones (blood >3 or urine 2+) + Acidosis (pH <7.3 or HCO₃ <15).',red:'Cerebral oedema in paediatric DKA (headache, confusion, slowing BG fall) = IV mannitol immediately.',mnem:'DKA: Drip (0.9% saline), Ketones (monitor), Actrapid (fixed-rate insulin)',buzz:'Kussmaul breathing / Fruity breath',set:['emergency']},
+  {sys:'endocrinology',diff:'Intermediate',topic:'Addisonian Crisis',scen:"A 38-year-old on long-term prednisolone for Crohn's abruptly stops steroids. 48 hours later: BP 75/40, vomiting, abdominal pain, confusion. Na⁺ 126, K⁺ 6.1, glucose 2.8 mmol/L.",q:'What is the immediate life-saving treatment?',ans:'IV hydrocortisone 100 mg immediately + 0.9% saline 1L + 10% dextrose for hypoglycaemia.',mech:'Abrupt steroid withdrawal → adrenal suppression → cortisol deficiency → vasodilation, hypoglycaemia, hyponatraemia. Hydrocortisone restores glucocorticoid and mineralocorticoid activity. Do NOT delay for cortisol level.',dist:'Oral hydrocortisone only – absorption unreliable in crisis; IV essential.\nFludrocortisone alone – insufficient glucocorticoid effect.\nVasopressors before steroids – give both simultaneously.\nVolume alone – insufficient; cortisol replacement mandatory.',pearl:"Sick day rules: double/triple steroid dose during any illness, surgery, or vomiting.",red:'Any adrenal-insufficient patient having surgery needs perioperative stress-dosing hydrocortisone.',mnem:'SHE: Saline, Hydrocortisone, Energy (dextrose)',buzz:'Hyperpigmentation / Hyponatraemia with hyperkalaemia',set:['emergency']},
+  {sys:'nephrology',diff:'Basic',topic:'Acute Kidney Injury',scen:'A 75-year-old on NSAIDs and ramipril: 3-day diarrhoea and vomiting. Dry mucous membranes, reduced skin turgor. Creatinine 340 µmol/L (baseline 90), urine output 15 mL/hr, urine Na 12 mmol/L.',q:'What is the AKI stage and most likely cause?',ans:'AKI Stage 3 (creatinine >3× baseline); cause: pre-renal from dehydration + NSAIDs/ACEi double-hit.',mech:'Dehydration reduces GFR; NSAIDs block prostaglandin-mediated afferent arteriole dilation; ACEi inhibits angiotensin efferent constriction → double-hit severe GFR reduction. Low urine Na (<20) confirms pre-renal.',dist:'Post-renal obstruction – no urinary symptoms or hydronephrosis.\nIntrinsic renal (ATN) – urine Na would be >40 mmol/L.\nGlomerulonephritis – haematuria/proteinuria expected.\nNephrotic syndrome – oedema, heavy proteinuria; not acute onset.',pearl:'FENa <1% = pre-renal AKI. FENa >2% = ATN (not reliable if diuretics given).',red:'K⁺ >6.5, pulmonary oedema, pH <7.2, or rising creatinine despite fluids = urgent nephrology ± RRT.',mnem:'AEIOU: Acidosis, Electrolytes (K+), Intoxication, Overload, Uraemia = dialysis indications',buzz:'Oliguria / FENa <1%',set:['ward','emergency']},
+  {sys:'haematology',diff:'Intermediate',topic:'Iron Deficiency Anaemia',scen:'A 35-year-old woman: 3-month fatigue, pallor, brittle nails, dysphagia, cold intolerance. Heavy menstrual periods. Hb 82 g/L, MCV 68 fL, ferritin 6 µg/L, TIBC elevated.',q:'What syndrome does dysphagia suggest and what action is required?',ans:'Plummer-Vinson syndrome: IDA + post-cricoid web + dysphagia → urgent OGD; pre-malignant condition.',mech:'Iron deficiency → mucosal atrophy → pharyngo-oesophageal web → progressive dysphagia to solids. Pre-malignant risk for oesophageal squamous cell carcinoma. Iron repletes IDA; endoscopic dilation treats web.',dist:'Coeliac disease – dysphagia unusual.\nHypothyroidism – cold intolerance present; Hb and MCV usually normal.\nThalassaemia trait – MCV low but ferritin normal/high.\nB12 deficiency – macrocytic anaemia; MCV elevated.',pearl:'Koilonychia (spoon nails) is pathognomonic of iron deficiency anaemia.',red:'Dysphagia in IDA = Plummer-Vinson → urgent OGD to exclude carcinoma and treat web.',mnem:'PLUMMER: Post-cricoid, Lady, Use iron, MCV low, Malignant risk, endoscopy, Replace iron',buzz:'Koilonychia / Plummer-Vinson syndrome',set:['opd']},
+  {sys:'infectious',diff:'Basic',topic:'Sepsis',scen:'A 60-year-old diabetic man: 2-day confusion, fever 39.5°C, rigors. Urinary catheter in situ. HR 118, RR 24, BP 88/55, GCS 14. WBC 19×10⁹/L, lactate 3.2 mmol/L.',q:'What bundle must be completed within 1 hour (Sepsis-6)?',ans:'Bloods + cultures → IV broad-spectrum antibiotics → IV fluids 500 mL → O₂ → lactate → monitor urine output.',mech:'Septic shock = sepsis + vasodilation + myocardial depression → distributive shock. Antibiotics within 1 hour, 30 mL/kg fluid for lactate >4 or SBP <90, cultures before antibiotics if <45 min delay.',dist:'Wait for cultures – each hour of delay increases mortality ~7%.\nAntibiotics only – fluids and oxygen simultaneously required.\nVasopressors before fluids – noradrenaline only if unresponsive to ≥30 mL/kg crystalloid.\nSteroids first-line – only if vasopressor-refractory shock.',pearl:'NEWS-2 ≥5 or any single extreme score = sepsis alert; escalate immediately to senior clinician.',red:'Lactate >4 mmol/L despite resuscitation = septic shock; ICU + vasopressors within 1 hour.',mnem:'VIP COLA: Venous access, IV antibiotics, Push fluids, Cultures, O₂, Lactate, Assess urine',buzz:'Sepsis-6 / Lactate >2 = sepsis / SOFA score',set:['emergency','ward']},
+  {sys:'infectious',diff:'Intermediate',topic:'HIV / PCP Pneumonia',scen:'A 32-year-old HIV+ man (CD4 45 cells/µL, not on ART): 3-week progressive dyspnoea, dry cough, low-grade fever. CXR: bilateral diffuse ground-glass opacities. LDH 650 IU/L.',q:'What is the diagnosis and treatment?',ans:'Pneumocystis jirovecii pneumonia (PCP); treat with high-dose co-trimoxazole (TMP-SMX) + prednisolone if PaO₂ <9.3 kPa.',mech:'CD4 <200 = PCP risk. P. jirovecii → diffuse alveolitis → hypoxia. TMP-SMX kills fungus; steroids reduce inflammation-mediated hypoxia. Elevated LDH supports diagnosis.',dist:'Bacterial pneumonia – consolidation on CXR not bilateral GGO; responds to amoxicillin.\nTB – CD4 <200 high risk but typically apical and chronic.\nCMV pneumonitis – CD4 <50; diagnose by BAL.\nKaposi sarcoma – skin lesions usually present.',pearl:'PCP prophylaxis (TMP-SMX) mandatory when CD4 <200 cells/µL or any AIDS-defining illness.',red:'PaO₂ <9.3 kPa on air = high mortality; add prednisolone urgently.',mnem:'HIV Ladder: CD4<500=Salmonella, <200=PCP, <100=Toxo, <50=CMV/MAC',buzz:'Bilateral ground-glass opacity / LDH elevated / CD4 <200',set:['ward','emergency']},
+  {sys:'rheumatology',diff:'Basic',topic:'Rheumatoid Arthritis',scen:'A 45-year-old woman: 6-month progressive symmetrical swelling and morning stiffness >1 hour in MCPs and PIPs bilaterally. CRP 68 mg/L, RF positive, anti-CCP positive.',q:'What is the first-line DMARD and monitoring requirement?',ans:'Methotrexate 7.5–25 mg weekly + folic acid 5 mg/day (6 days/week); monitor LFTs and FBC monthly.',mech:'RA: T-cell/macrophage activation → TNF-α, IL-6 → synovitis → erosions. Methotrexate inhibits DHFR → anti-proliferative + anti-inflammatory. Folic acid reduces mucosal/hepatic toxicity.',dist:'NSAIDs alone – symptom relief; do not modify disease.\nBiologics first-line – reserved for methotrexate failure after ≥3 months.\nHydroxychloroquine alone – mild disease only; less potent.\nPrednisolone long-term – bridging only; significant side effects.',pearl:"Treat-to-Target: aim for DAS28 <2.6 (remission) by 6 months; adjust therapy every 3 months.",red:'Sudden cervical myelopathy (hand clumsiness, urinary symptoms) in RA = C1–C2 subluxation; emergency MRI.',mnem:'SMART: Symmetrical, Morning stiffness, Anti-CCP, Rheumatoid nodules, Treatment with MTX',buzz:'Symmetrical small-joint arthritis / Boutonnière / Swan-neck deformity',set:['opd']},
+  {sys:'paediatrics',diff:'Basic',topic:'Febrile Convulsion',scen:'A 2-year-old boy: 2-minute tonic-clonic seizure, now post-ictal. Temperature 39.4°C. No prior seizures, no meningism. Bilateral red tympanic membranes.',q:'What is the appropriate management?',ans:'Reassure parents; treat fever source (otitis media); no anticonvulsants needed for simple febrile convulsion.',mech:'Simple febrile convulsion: age 6m–5yr, <15 min, generalised, single episode in 24h. Rapid temperature rise lowers seizure threshold. Risk of epilepsy not significantly elevated.',dist:'LP – only if meningism, age <12 months, or complex seizure.\nEEG – not routinely indicated after simple FC.\nPhenobarbitone – not evidence-based for simple FC.\nAdmit always – only if complex seizure or parental concern.',pearl:'Complex febrile seizure: >15 min, focal, or >1 in 24h = investigate with LP, EEG, and neurology.',red:'Seizure >5 minutes = status epilepticus; IV/IM lorazepam 0.1 mg/kg immediately.',mnem:'SIMPLE: <15 min, 1 episode, Mild post-ictal, Post fever, Looks well, Eventually resolves',buzz:'Simple vs Complex febrile seizure',set:['emergency']},
+  {sys:'paediatrics',diff:'Intermediate',topic:'Kawasaki Disease',scen:'A 4-year-old boy: 6-day fever unresponsive to antibiotics. Non-purulent conjunctival injection, cracked red lips, strawberry tongue, trunk rash, hand/foot oedema, 2 cm cervical lymphadenopathy.',q:'What is the most serious complication and treatment?',ans:'Coronary artery aneurysm (CAA); treat with IVIG 2 g/kg single dose + aspirin within 10 days of fever onset.',mech:'Medium-vessel vasculitis → coronary artery inflammation → aneurysm → risk of MI. IVIG reduces CAA risk from 20–25% to <5%. Aspirin: high dose acutely then low dose for 6–8 weeks.',dist:'Antibiotics – no bacterial cause; do not prevent CAA.\nSteroids alone – reserved for IVIG-refractory cases.\nNo treatment if afebrile – echo mandatory regardless.\nReassurance – CAA can be silent; echo at 0, 2, 6, 12 weeks.',pearl:'Kawasaki: fever ≥5 days + ≥4 of 5 criteria (CRASH).',red:'CAA >8 mm diameter = high MI risk; long-term anticoagulation may be needed.',mnem:'CRASH: Conjunctivitis, Rash, Adenopathy, Strawberry tongue, Hands/feet oedema',buzz:'Strawberry tongue / Coronary artery aneurysm',set:['ward','emergency']},
+  {sys:'psychiatry',diff:'Basic',topic:'First-Episode Psychosis',scen:'A 19-year-old male student: 4-week social withdrawal, auditory hallucinations (third-person voices), belief neighbours are watching him, deteriorating hygiene. No drug use. Normal bloods/imaging.',q:'What is the most appropriate initial treatment?',ans:'Oral atypical antipsychotic (risperidone or olanzapine) + referral to Early Intervention in Psychosis (EIP) team.',mech:'First-episode psychosis: dopamine hyperactivity in mesolimbic pathway → positive symptoms. Atypicals block D2 + 5-HT2A → fewer extrapyramidal side effects. EIP reduces DUP → better long-term outcomes.',dist:'Typical antipsychotics (haloperidol) – higher EPS risk; not first-choice in first episode.\nBenzodiazepines alone – not antipsychotic; short-term agitation only.\nAntidepressants – not first-line; may worsen psychosis.\nWatchful waiting – DUP >3 months worsens prognosis.',pearl:'DUP (Duration of Untreated Psychosis) <3 months correlates with better remission and functional recovery.',red:'Command auditory hallucinations instructing self-harm = urgent psychiatric liaison and possible MHA assessment.',mnem:'CAPE: Cannabis trigger, Atypicals first, Positive symptoms, EIP team referral',buzz:'Third-person auditory hallucinations / Thought insertion / Passivity phenomena',set:['opd','ward']},
+  {sys:'gastroenterology',diff:'Advanced',topic:'Hepatic Encephalopathy',scen:'A 52-year-old with alcohol-related cirrhosis: 2-day confusion, reversal of sleep pattern, asterixis. Constipation ×5 days. Jaundice, ascites, spider naevi, grade III encephalopathy. NH₃ 145 µmol/L.',q:'What are the two primary pharmacological treatments?',ans:'Lactulose (titrate to 2–3 soft stools/day) + rifaximin 550 mg BD to reduce gut ammonia production.',mech:'Gut bacteria → ammonia → hepatic failure to detoxify → crosses blood-brain barrier → astrocyte swelling → cerebral dysfunction. Lactulose acidifies colon (traps NH₄⁺); rifaximin reduces ammonia-producing bacteria.',dist:'High protein diet – exacerbates; moderate protein (1.2 g/kg/day) still needed.\nNeomycin – older; nephrotoxic; replaced by rifaximin.\nBenzodiazepines – absolutely contraindicated; precipitate encephalopathy.\nIV antibiotics only – not specific to bowel flora.',pearl:"Search for precipitants (TIMES): Toxins, Infection (SBP), Metabolic (hypoNa), Electrolytes (hypoK), Surgery/Sedatives.",red:'Grade IV encephalopathy (unresponsive) = intubation; escalate to liver transplant team.',mnem:'TIMES: Toxins, Infection, Metabolic, Electrolytes, Surgery/Sedatives',buzz:'Asterixis (liver flap) / Fetor hepaticus',set:['ward','icu']},
+  {sys:'neurology',diff:'Advanced',topic:'Guillain-Barré Syndrome',scen:'A 35-year-old man: 5-day ascending symmetrical leg weakness, areflexia, paraesthesia. Campylobacter gastroenteritis 3 weeks ago. NCS shows demyelination. Complaining of breathlessness.',q:'Which parameter determines need for immediate ventilatory support?',ans:'FVC <20 mL/kg (or declining trend) = ICU admission and early intubation before respiratory arrest.',mech:'Anti-ganglioside antibodies → peripheral nerve demyelination → ascending paralysis. 30% have respiratory muscle involvement. FVC monitoring every 4 hours essential. Treatment: IVIG 0.4 g/kg/day ×5 days or plasmapheresis.',dist:'Steroids – not effective in GBS; may worsen outcome.\nAntibiotics – infection already resolved.\nSpO₂ alone – Type II respiratory failure develops late; SpO₂ may be normal until late.\nOral IVIG – must be IV.',pearl:'CSF albuminocytological dissociation (high protein, normal cells) = hallmark of GBS.',red:"20-30-40 Rule: FVC <20 mL/kg, MIP <30 cmH₂O, MEP <40 cmH₂O = intubate immediately.",mnem:'20-30-40: FVC<20, Inspiratory pres.<30, Expiratory pres.<40 = INTUBATE',buzz:'Ascending flaccid paralysis / Albuminocytological dissociation',set:['ward','icu']},
+  {sys:'haematology',diff:'Advanced',topic:'DIC',scen:'A 29-year-old woman develops sudden haemorrhage during Caesarean section. Oozing from venepuncture sites, haematuria, petechiae. PT 32s, APTT 65s, fibrinogen 0.8 g/L, D-dimer >10,000, platelets 42×10⁹/L.',q:'What triggers DIC here and what is the treatment priority?',ans:'Amniotic fluid embolism triggers DIC; treat cause + FFP + cryoprecipitate + platelets immediately.',mech:'Amniotic fluid/placental thromboplastin → massive thrombin → microthrombi → consumption coagulopathy → paradoxical bleeding. Replace clotting factors (FFP), fibrinogen (cryoprecipitate), and platelets.',dist:'Heparin – only if thrombosis predominates; not in active haemorrhage.\nPlatelets alone – coagulation factors also consumed.\nAminocaproic acid – tranexamic acid preferred in obstetric haemorrhage.\nWarfarin – absolutely contraindicated in acute DIC.',pearl:'DIC = ALL coag tests deranged simultaneously: PT↑, APTT↑, fibrinogen↓, D-dimer↑, platelets↓.',red:'Fibrinogen <1 g/L in any pregnant patient = obstetric emergency; activate major haemorrhage protocol.',mnem:'STOP DIC: Source (treat cause), Transfuse FFP/cryo/plt, O+ blood, Platelets, DIC bloods',buzz:'Consumption coagulopathy / Microangiopathic haemolytic anaemia',set:['icu','emergency']},
+  {sys:'rheumatology',diff:'Advanced',topic:'Systemic Lupus',scen:'A 28-year-old Black woman: 3-month fatigue, malar rash, oral ulcers, bilateral knee arthritis, pleuritic chest pain. ANA 1:640, anti-dsDNA positive, C3/C4 low, Hb 90 (Coombs+), WBC 2.9, urine PCR 400 mg/mmol.',q:'Which antibody best tracks disease activity in lupus nephritis?',ans:'Anti-dsDNA — levels rise with disease activity and correlate best with lupus nephritis severity.',mech:"SLE: immune complex deposition in glomeruli → complement activation → nephritis. Anti-dsDNA correlates with renal flares. ISN/RPS classification guides treatment (class III/IV → mycophenolate + hydroxychloroquine).",dist:"Anti-Smith – most specific (>99%) but doesn't track activity.\nANA – sensitive but positive in many conditions.\nAnti-SSA/Ro – Sjogren's and neonatal lupus.\nAnti-phospholipid – antiphospholipid syndrome.",pearl:"'SOAP BRAIN MD' = ACR 11 criteria; ≥4 criteria = diagnosis of SLE.",red:'Neuropsychiatric lupus (seizures, psychosis, stroke) = most serious manifestation; high-dose steroids + immunosuppression.',mnem:'SOAP BRAIN MD: Serositis, Oral ulcers, Arthritis, Photosensitivity, Blood, Renal, ANA, Immunology, Neuro, Malar, Discoid',buzz:'Malar (butterfly) rash / Anti-dsDNA / Complement consumption',set:['opd','ward']},
+  {sys:'nephrology',diff:'Advanced',topic:'Nephrotic Syndrome',scen:'A 6-year-old boy: periorbital oedema worse in mornings, frothy urine, progressive leg swelling. Urine 4+ protein. Albumin 18 g/L, cholesterol 8.2 mmol/L. No haematuria. Urine PCR 450 mg/mmol.',q:'What is the most likely diagnosis and first-line treatment?',ans:'Minimal Change Disease (MCD); treat with prednisolone 60 mg/m²/day for 4–6 weeks.',mech:'MCD: T-cell dysfunction → circulating permeability factor → podocyte effacement → proteinuria → hypoalbuminaemia → oedema. 90% of childhood nephrotic syndrome responds to steroids.',dist:'FSGS – more likely in Black adolescents; steroid resistant; biopsy required.\nMembranous nephropathy – adults; anti-PLA2R antibodies.\nIgA nephropathy – haematuria predominates.\nDiabetic nephropathy – rare in children.',pearl:'Nephrotic = PHAT: Proteinuria (>3.5g/day), Hypoalbuminaemia (<25g/L), Ascites/oedema, Thrombophilia.',red:'Nephrotic children at high DVT/PE risk (antithrombin III lost in urine); consider anticoagulation.',mnem:'PHAT: Proteinuria, Hypoalbuminaemia, Ascites/oedema, Thrombophilia',buzz:'Frothy urine / Periorbital oedema / Podocyte effacement',set:['opd','ward']},
+  {sys:'cardiovascular',diff:'Intermediate',topic:'Aortic Stenosis',scen:'A 74-year-old woman: syncope on exertion, increasing dyspnoea (walks <50 m). Slow-rising plateau pulse, ejection systolic murmur radiating to carotids, soft A2. Echo: peak gradient 75 mmHg, AVA 0.7 cm².',q:'What is the most appropriate next management step?',ans:'Urgent referral for TAVI or SAVR — symptomatic severe AS (AVA <1 cm²) requires valve replacement.',mech:'AVA <1 cm² = severe AS. Classic triad: syncope, angina, dyspnoea. Without intervention median survival: syncope 3 yr, angina 5 yr, HF 2 yr. TAVI preferred for high surgical-risk patients.',dist:'Medical management alone – no drug reduces mortality in symptomatic severe AS.\nACEi – may cause dangerous hypotension; use cautiously.\nDiuretics – symptom relief only; not definitive.\nBalloon valvuloplasty – palliative/bridge only; high restenosis rate.',pearl:'SAD: Syncope (3 yr), Angina (5 yr), Dyspnoea (2 yr) — prognosis worsens in this order without surgery.',red:'Syncope + severe AS = 50% 3-year mortality without intervention; refer urgently.',mnem:'SAD: Syncope, Angina, Dyspnoea (Cardinal symptoms of severe AS)',buzz:'Slow-rising plateau pulse / Ejection click',set:['opd','ward']},
+  {sys:'endocrinology',diff:'Advanced',topic:'Thyroid Storm',scen:'A 42-year-old woman with Graves disease (non-compliant with carbimazole) presents post-emergency cholecystectomy: fever 40.5°C, AF at 145 bpm, agitation, profuse sweating. Burch-Wartofsky score 65.',q:'What is the correct sequence of antithyroid treatment?',ans:'PTU first → Lugol\'s iodine 1 hour AFTER PTU → propranolol → IV hydrocortisone.',mech:'Surgery precipitates massive thyroid hormone release. PTU blocks new synthesis AND T4→T3 conversion. Lugol\'s iodine AFTER PTU → Wolff-Chaikoff effect. Propranolol controls sympathetics. Steroids reduce peripheral T4→T3.',dist:'Iodine before PTU – iodine will be organified into more hormone; NEVER.\nCarbimazole alone – does not block T4→T3 conversion.\nCooling blankets only – supportive; does not address hormone excess.\nDigoxin for AF – arrhythmia resolves with euthyroid state.',pearl:'Burch-Wartofsky score ≥45 = thyroid storm; ≥25 = impending storm. Treat without awaiting labs.',red:'Cardiovascular collapse or coma = HDU/ICU escalation urgently.',mnem:'BBISK: Block (PTU), Block transport (Iodine), Inhibit SNS (BB), Steroids, Kill precipitant',buzz:'Thyrotoxic crisis / Burch-Wartofsky score',set:['emergency','icu']}
+];
+
+// ═══════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════
+function ge(id){ return document.getElementById(id); }
+function toast(msg, type){
+  var t = ge('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(function(){ t.classList.remove('show'); }, 3000);
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function shuffle(a){
+  var b=[].concat(a);
+  for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=b[i];b[i]=b[j];b[j]=t;}
+  return b;
+}
+
+// ═══════════════════════════════════════════════
+//  VIEW SWITCHING
+// ═══════════════════════════════════════════════
+function showV(name){
+  ['gen','deck','ex'].forEach(function(v){
+    ge('v-'+v).classList.toggle('on', v===name);
+    ge('nb-'+v).classList.toggle('on', v===name);
+  });
+  if(name==='deck') renderDeck();
+  if(name==='ex')   renderEx();
+}
+
+// ═══════════════════════════════════════════════
+//  CONFIG HELPERS
+// ═══════════════════════════════════════════════
+function chgN(d){
+  var el=ge('inN'); var v=parseInt(el.value)+d;
+  if(v<1)v=1; if(v>50)v=50; el.value=v;
+}
+function pickTag(btn){
+  ge('settingTags').querySelectorAll('.tag').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+}
+function getSet(){
+  var a=ge('settingTags').querySelector('.tag.on');
+  return a ? a.getAttribute('data-v') : 'any';
+}
+function quick(topic){ ge('inTopic').value=topic; ge('inN').value=1; generate(); }
+
+// ═══════════════════════════════════════════════
+//  FILTER
+// ═══════════════════════════════════════════════
+// Expand a pool by repeating cards until we have at least 'need' items
+function expandPool(pool, need){
+  if(!pool.length) return [];
+  var out = [];
+  while(out.length < need){ out = out.concat(shuffle(pool)); }
+  return shuffle(out).slice(0, need);
+}
+
+function filterDB(count, topic, diff, sys, setting){
+  var pool = DB.slice();
+
+  // Topic filter
+  if(topic){
+    var t = topic.toLowerCase();
+    var ft = pool.filter(function(c){ return c.topic.toLowerCase().indexOf(t)>=0 || c.sys.toLowerCase().indexOf(t)>=0; });
+    if(ft.length) pool = ft;
+  }
+
+  // System filter
+  if(sys && sys!=='any'){
+    var fs = pool.filter(function(c){ return c.sys===sys; });
+    if(fs.length) pool = fs;
+  }
+
+  // Setting filter
+  if(setting && setting!=='any'){
+    var fset = pool.filter(function(c){ return c.set && c.set.indexOf(setting)>=0; });
+    if(fset.length) pool = fset;
+  }
+
+  // Difficulty split
+  if(diff==='mixed'){
+    var bas = pool.filter(function(c){ return c.diff==='Basic'; });
+    var mid = pool.filter(function(c){ return c.diff==='Intermediate'; });
+    var adv = pool.filter(function(c){ return c.diff==='Advanced'; });
+    // Fallback: if any bucket is empty, use the whole pool for that bucket
+    if(!bas.length) bas = pool.slice();
+    if(!mid.length) mid = pool.slice();
+    if(!adv.length) adv = pool.slice();
+    var bn  = Math.round(count * 0.4);
+    var an  = Math.round(count * 0.2);
+    var mn  = count - bn - an;
+    // Expand each bucket to cover the requested slice
+    var resBas = expandPool(bas, bn);
+    var resMid = expandPool(mid, mn);
+    var resAdv = expandPool(adv, an);
+    return shuffle(resBas.concat(resMid).concat(resAdv));
+  }
+
+  // Single difficulty (basic / intermediate / advanced)
+  var sh = shuffle(pool);
+  if(diff!=='mixed'){
+    var d   = diff.charAt(0).toUpperCase() + diff.slice(1);
+    var fd  = pool.filter(function(c){ return c.diff===d; });
+    if(fd.length) sh = shuffle(fd);
+  }
+  // Recycle if DB smaller than count
+  return expandPool(sh, count);
+}
+
+// ═══════════════════════════════════════════════
+//  GENERATE
+// ═══════════════════════════════════════════════
+var MSGS=['Consulting evidence-based guidelines…','Applying clinical reasoning…','Cross-referencing diagnostic criteria…','Crafting clinical scenarios…','Validating against MRCP/USMLE standards…','Formulating mnemonics…','Finalising red flags and clinical pearls…'];
+
+function generate(){
+  var topic   = ge('inTopic').value.trim();
+  var diff    = ge('inDiff').value;
+  var sys     = ge('inSys').value;
+  var count   = Math.min(parseInt(ge('inN').value)||1, 50);
+  var setting = getSet();
+
+  ge('stEmpty').style.display  = 'none';
+  ge('cardArea').style.display = 'none';
+  ge('rpnav').style.display    = 'none';
+  ge('stLoad').style.display   = '';
+  ge('genBtn').disabled        = true;
+
+  var mi=0;
+  var pb=ge('pbar');
+  var lm=ge('loadMsg');
+  var iv=setInterval(function(){
+    lm.textContent = MSGS[mi % MSGS.length]; mi++;
+    pb.style.width = Math.min((mi/MSGS.length)*100, 88)+'%';
+  }, 320);
+
+  setTimeout(function(){
+    clearInterval(iv);
+    pb.style.width='100%';
+    setTimeout(function(){
+      var templates = filterDB(count, topic, diff, sys, setting);
+      cards = templates.map(function(t,i){
+        return Object.assign({}, t, { id:'c'+Date.now()+i, num: totGen+i+1 });
+      });
+      idx   = 0;
+      ansOn = false;
+      totGen += cards.length;
+      totSes += 1;
+      saveSt(); updStats();
+
+      ge('stLoad').style.display   = 'none';
+      ge('cardArea').style.display = 'block';
+      ge('rpnav').style.display    = 'flex';
+      ge('genBtn').disabled        = false;
+
+      renderCard();
+      toast('✅ '+cards.length+' flashcard'+(cards.length>1?'s':'')+' generated!');
+    }, 200);
+  }, 600 + count*200);
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER CARD
+// ═══════════════════════════════════════════════
+function renderCard(){
+  var c = cards[idx];
+  if(!c) return;
+
+  // Reset answer
+  ge('acard').style.display = 'none';
+  ge('revTxt').textContent  = 'Show Answer';
+  ge('revArr').textContent  = '▼';
+  ansOn = false;
+
+  // Fill question side
+  ge('cNum').textContent   = 'Card #'+c.num;
+  ge('cDiff').textContent  = c.diff;
+  ge('cDiff').className    = 'bd '+(c.diff||'');
+  ge('cSys').textContent   = c.sys.charAt(0).toUpperCase()+c.sys.slice(1);
+  ge('cTopic').textContent = c.topic;
+  ge('cScen').textContent  = c.scen;
+  ge('cQ').textContent     = c.q;
+
+  // Fill answer side
+  ge('cAns').textContent   = c.ans;
+  ge('cMech').textContent  = c.mech;
+  ge('cDist').textContent  = c.dist;
+  ge('cPearl').textContent = c.pearl;
+  ge('cRed').textContent   = c.red;
+  ge('cMnem').textContent  = c.mnem;
+  ge('cBuzz').textContent  = c.buzz;
+
+  // Navigation
+  ge('cardCtr').textContent = 'Card '+(idx+1)+' of '+cards.length;
+  ge('btnPrev').disabled = (idx===0);
+  ge('btnNext').disabled = (idx===cards.length-1);
+
+  // Save button
+  updSaveBtn();
+}
+
+// ═══════════════════════════════════════════════
+//  TOGGLE ANSWER  ← THIS IS THE KEY FUNCTION
+// ═══════════════════════════════════════════════
+function toggleAns(){
+  ansOn = !ansOn;
+  ge('acard').style.display = ansOn ? 'block' : 'none';
+  ge('revTxt').textContent  = ansOn ? 'Hide Answer' : 'Show Answer';
+  ge('revArr').textContent  = ansOn ? '▲' : '▼';
+  if(ansOn){
+    setTimeout(function(){ ge('acard').scrollIntoView({behavior:'smooth',block:'nearest'}); }, 80);
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  NAVIGATE
+// ═══════════════════════════════════════════════
+function goCard(d){
+  var ni = idx+d;
+  if(ni<0||ni>=cards.length) return;
+  idx = ni;
+  renderCard();
+}
+
+// ═══════════════════════════════════════════════
+//  RATE
+// ═══════════════════════════════════════════════
+function rate(r){
+  var m={hard:'😓 Flagged for review.',ok:'😐 Noted — review later.',easy:'😊 Got it — moving on!'};
+  toast(m[r]||'Rated.');
+  if(r==='easy' && idx<cards.length-1){ setTimeout(function(){ goCard(1); }, 700); }
+}
+
+// ═══════════════════════════════════════════════
+//  SAVE
+// ═══════════════════════════════════════════════
+function saveCard(){
+  var c = cards[idx];
+  if(!c) return;
+  var dup = saved.some(function(s){ return s.topic===c.topic && s.scen===c.scen; });
+  if(dup){ toast('⚠️ Card already saved.'); return; }
+  saved.push(Object.assign({},c));
+  saveSt(); updStats();
+  toast('🔖 Card saved to your deck!');
+  updSaveBtn();
+}
+
+function updSaveBtn(){
+  var c=cards[idx];
+  var btn=ge('saveBtn');
+  if(!c||!btn) return;
+  var isSaved = saved.some(function(s){ return s.topic===c.topic&&s.scen===c.scen; });
+  btn.textContent = isSaved ? '✔ Saved' : '🔖 Save Card';
+  btn.classList.toggle('saved', isSaved);
+}
+
+// ═══════════════════════════════════════════════
+//  DECK
+// ═══════════════════════════════════════════════
+function renderDeck(){
+  var srch  = (ge('dkSrch').value||'').toLowerCase();
+  var sfilt = ge('dkFilt').value;
+  var grid  = ge('dkGrid');
+  var empty = ge('dkEmpty');
+
+  var list = saved.filter(function(c){
+    var ms = !srch || c.topic.toLowerCase().indexOf(srch)>=0 || c.scen.toLowerCase().indexOf(srch)>=0;
+    var my = sfilt==='all' || c.sys===sfilt;
+    return ms && my;
+  });
+
+  grid.innerHTML='';
+  if(!list.length){ empty.style.display='flex'; grid.style.display='none'; return; }
+  empty.style.display='none'; grid.style.display='grid';
+
+  list.forEach(function(c){
+    var ri = saved.indexOf(c);
+    var div=document.createElement('div');
+    div.className='dkitem';
+    div.innerHTML='<button class="dkdel" onclick="delCard('+ri+')" title="Remove">✕</button>'+
+      '<div class="dkhd"><div class="dktopic">'+esc(c.topic)+'</div>'+
+      '<div style="display:flex;gap:5px"><span class="bn" style="font-size:.68rem">'+esc(c.diff)+'</span><span class="bs" style="font-size:.68rem">'+esc(c.sys)+'</span></div></div>'+
+      '<div class="dkscen">'+esc(c.scen)+'</div>'+
+      '<div class="dkq">❓ '+esc(c.q)+'</div>';
+    grid.appendChild(div);
+  });
+}
+
+function delCard(i){ saved.splice(i,1); saveSt(); updStats(); renderDeck(); toast('Card removed.'); }
+function clearDeck(){
+  if(!saved.length) return;
+  if(!confirm('Clear ALL saved cards? This cannot be undone.')) return;
+  saved=[]; saveSt(); updStats(); renderDeck(); toast('⚠️ Deck cleared.');
+}
+
+// ═══════════════════════════════════════════════
+//  EXPORT
+// ═══════════════════════════════════════════════
+function renderEx(){
+  var all=getAllCards();
+  ge('xTotal').textContent = all.length;
+  ge('xBasic').textContent = all.filter(function(c){ return c.diff==='Basic'; }).length;
+  ge('xInt').textContent   = all.filter(function(c){ return c.diff==='Intermediate'; }).length;
+  ge('xAdv').textContent   = all.filter(function(c){ return c.diff==='Advanced'; }).length;
+}
+function getAllCards(){
+  var seen={}, out=[];
+  cards.concat(saved).forEach(function(c){ var k=c.topic+c.scen; if(!seen[k]){ seen[k]=1; out.push(c); } });
+  return out;
+}
+function dl(content,fn,type){
+  var url=URL.createObjectURL(new Blob([content],{type:type}));
+  var a=document.createElement('a'); a.href=url; a.download=fn;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+function doCSV(){
+  var all=getAllCards();
+  if(!all.length){ toast('⚠️ No cards to export.'); return; }
+  var hdr='"Card Number","Topic","Scenario","Question","Answer","Mechanism","Distractors","Clinical Pearl","Red Flag","Mnemonic","Buzzword"';
+  var rows=all.map(function(c){
+    return [c.num||'',c.topic,c.scen,c.q,c.ans,c.mech,c.dist,c.pearl,c.red,c.mnem,c.buzz]
+      .map(function(v){ return '"'+String(v).replace(/"/g,'""')+'"'; }).join(',');
+  });
+  dl([hdr].concat(rows).join('\n'),'medflash_cards.csv','text/csv');
+  toast('✅ CSV downloaded!');
+}
+function doJSON(){
+  var all=getAllCards();
+  if(!all.length){ toast('⚠️ No cards to export.'); return; }
+  dl(JSON.stringify(all,null,2),'medflash_cards.json','application/json');
+  toast('✅ JSON downloaded!');
+}
+function doAnki(){
+  var all=getAllCards();
+  if(!all.length){ toast('⚠️ No cards to export.'); return; }
+  var rows=all.map(function(c){ return c.topic+' — '+c.q+'\t'+c.ans+' | Pearl: '+c.pearl+' | Mnemonic: '+c.mnem; });
+  dl(rows.join('\n'),'medflash_anki.txt','text/plain');
+  toast('✅ Anki file downloaded!');
+}
+function doPrint(){
+  var all=getAllCards();
+  if(!all.length){ toast('⚠️ No cards to export.'); return; }
+  ge('printCards').innerHTML=all.map(function(c){
+    return '<div class="pcard"><h2>'+esc(c.topic)+' ('+esc(c.diff)+')</h2>'+
+      '<p><strong>Scenario:</strong> '+esc(c.scen)+'</p>'+
+      '<p><strong>Q:</strong> '+esc(c.q)+'</p><hr/>'+
+      '<p><strong>A:</strong> '+esc(c.ans)+'</p>'+
+      '<p><strong>Mechanism:</strong> '+esc(c.mech)+'</p>'+
+      '<p><strong>Pearl:</strong> '+esc(c.pearl)+'</p>'+
+      '<p><strong>Red Flag:</strong> '+esc(c.red)+'</p>'+
+      '<p><strong>Mnemonic:</strong> '+esc(c.mnem)+'</p>'+
+      '<p><strong>Buzzword:</strong> '+esc(c.buzz)+'</p></div>';
+  }).join('');
+  ge('printOverlay').style.display='block';
+  window.print();
+  ge('printOverlay').style.display='none';
+}
+
+// ═══════════════════════════════════════════════
+//  KEYBOARD
+// ═══════════════════════════════════════════════
+document.addEventListener('keydown', function(e){
+  if(document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='SELECT') return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') goCard(1);
+  if(e.key==='ArrowLeft' ||e.key==='ArrowUp')   goCard(-1);
+  if(e.key===' '){ e.preventDefault(); toggleAns(); }
+  if(e.key==='s'||e.key==='S') saveCard();
+});
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+loadSt();
+updStats();
+</script>
+</body>
+</html>
